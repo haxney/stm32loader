@@ -135,6 +135,13 @@ You can skip the `--port` option by configuring environment variable
 `STM32LOADER_SERIAL_PORT`.
 Similarly, `--family` may be supplied through `STM32LOADER_FAMILY`.
 
+`--port` also accepts a [pyserial URL](https://pyserial.readthedocs.io/en/latest/url_handlers.html).
+For a serial port on another machine, use an RFC 2217 server such as `ser2net`:
+
+```
+stm32loader --port rfc2217://192.168.1.50:2217 --erase --write --verify somefile.bin
+```
+
 To read out firmware and store it in a file:
 
 ```

@@ -60,9 +60,9 @@ class SerialConnection:
         self.serial_connection.timeout = timeout
 
     def connect(self):
-        """Connect to the UART serial port."""
-        self.serial_connection = serial.Serial(
-            port=self.serial_port,
+        """Connect to the serial port, a device name or a pyserial URL."""
+        self.serial_connection = serial.serial_for_url(
+            self.serial_port,
             baudrate=self.baud_rate,
             # number of write_data bits
             bytesize=8,
