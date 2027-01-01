@@ -134,8 +134,10 @@ DEVICE_FAMILIES = {
         flash_size_address=0x1FFF75E0,
         bootloader_id_address=0x_1FFF_6FFE,
     ),
+    # RM0481
     DeviceFamily.H5: DeviceFamilyInfo(
         "H5",
+        flash_page_size=8 * 1024,
     ),
     # RM0433
     DeviceFamily.H7: DeviceFamilyInfo(

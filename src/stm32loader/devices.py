@@ -18,7 +18,6 @@ DEVICE_DETAILS = [
     # 0x44D STM32C091xx/92xx
     # 0x474 STM32H503xx
     # 0x484 STM32H563xx/573xx
-    # 0x478 STM32H523xx/33xxx
     # 0x485 STM32H7Rxxx/7Sxxx
     # 0x459 STM32U031xx
     # 0x489 STM32U073xx/83xx
@@ -653,6 +652,17 @@ DEVICE_DETAILS = [
         ram=(0x_2000_0000, 0x_200A_0000),
         system=(0x_0BF9_7000, 0x_0BFA_0000),
         bootloader_id_address=0x_0BF9_FAFE,
+    ),
+    # AN2606 rev 71 gives bootloader ID address 0x0BF8FFFE, but that is
+    # outside this device's system memory, so it is not used here.
+    DeviceInfo(
+        "H5",
+        "STM32H523xx/533xx",
+        0x478,
+        0xE2,
+        ram=(0x_2000_4000, 0x_2004_4000),
+        system=(0x_0BF9_7000, 0x_0BFA_0000),
+        flash=(0x_0800_0000, 0x_0808_0000, 8 * kB),
     ),
     DeviceInfo(
         "H7",

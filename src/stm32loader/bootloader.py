@@ -346,6 +346,7 @@ class Stm32Bootloader:  # pylint: disable=too-many-instance-attributes
         "NRG": 256,
         # ST RM0433 section 4.2 FLASH main features
         "H7": 256,
+        "H5": 256,
         "G4": 256,
         # GigaDevice GD32VW553 series.
         # In GD32 ISP Tool they send 240 bytes per transfer.
@@ -388,6 +389,8 @@ class Stm32Bootloader:  # pylint: disable=too-many-instance-attributes
         "G4sp": 4096,
         # ST RM0433 section 4.2 FLASH main features
         "H7": 128 * 1024,
+        # ST RM0481 section 7.3.3: 8 KB sectors
+        "H5": 8 * 1024,
         # GD32VW55x series
         "GD32VW55X": 4096,
     }

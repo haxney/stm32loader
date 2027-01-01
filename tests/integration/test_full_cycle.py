@@ -66,3 +66,36 @@ def test_erase_resets_flash_to_0xff():
     loader.perform_commands()
 
     assert all(byte == 0xFF for byte in loader.connection.flash_memory)
+
+
+def test_auto_erase_write_verify_passes_on_h533(tmp_path):
+    # Not a multiple of the transfer size or of the 8 KB sector size.
+    firmware = bytes(range(256)) * 40 + b"\x01\x02\x03\x04"
+    firmware_file = tmp_path / "firmware.bin"
+    firmware_file.write_bytes(firmware)
+
+    loader = Stm32Loader()
+    loader.configuration = FakeConfiguration(
+        erase=False,
+        write=True,
+        verify=True,
+        write_protect=False,
+        write_unprotect=False,
+        firmware_file=firmware_file,
+    )
+    loader.configuration.auto_erase = True
+    loader.connection = FakeConnection()
+    loader.connection.COMMAND_RESPONSES = {
+        **FakeConnection.COMMAND_RESPONSES,
+        Stm32Bootloader.Command.GET_ID: [1, [0x04, 0x78]],
+    }
+    loader.stm32 = Stm32Bootloader(loader.connection)
+
+    loader.detect_device()
+    loader.read_device_uid()
+    loader.read_flash_size()
+    loader.perform_commands()
+
+    assert loader.stm32.device.device_name == "STM32H523xx/533xx"
+    assert loader.stm32.pages_covering_range(0x0800_0000, 0x0800_0000 + len(firmware)) == [0, 1]
+    assert loader.connection.flash_memory[: len(firmware)] == firmware

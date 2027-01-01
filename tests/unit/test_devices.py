@@ -141,6 +141,7 @@ def test_stm32flash_device_names_match(device):
         0x443,
         0x453,
         0x474,
+        0x478,
         0x484,
         0x492,
         0x455,
