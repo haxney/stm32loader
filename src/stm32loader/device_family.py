@@ -137,6 +137,7 @@ DEVICE_FAMILIES = {
     # RM0481
     DeviceFamily.H5: DeviceFamilyInfo(
         "H5",
+        flash_size_address=0x_08FF_F80C,
         flash_page_size=8 * 1024,
     ),
     # RM0433

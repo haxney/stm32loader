@@ -532,3 +532,35 @@ def test_update_flash_bank_mode_ignores_g4_without_dual_bank(connection):
     bootloader.update_flash_bank_mode()
     bootloader.read_memory.assert_not_called()
     assert bootloader.flash_page_size == 2048
+
+
+def test_update_flash_range_uses_size_from_h5_device(connection):
+    device = DEVICES.get((0x478, None))
+    bootloader = Stm32Bootloader(connection, device=device)
+    bootloader.read_memory = MagicMock(return_value=b"\x00\x01")
+    bootloader.update_flash_range()
+    bootloader.read_memory.assert_called_once_with(0x08FFF80C, 2)
+    assert bootloader.device.flash_size == 256 * 1024
+    assert device.flash_size == 512 * 1024, "The shared device table was changed"
+
+
+@pytest.mark.parametrize(
+    "read_result",
+    [
+        {"side_effect": Stm32.CommandError("NACK")},
+        {"return_value": b"\xff\xff"},
+        {"return_value": b"\x00\x00"},
+    ],
+)
+def test_update_flash_range_keeps_range_when_size_is_unknown(connection, read_result):
+    bootloader = Stm32Bootloader(connection, device=DEVICES.get((0x478, None)))
+    bootloader.read_memory = MagicMock(**read_result)
+    bootloader.update_flash_range()
+    assert bootloader.device.flash_size == 512 * 1024
+
+
+def test_update_flash_range_ignores_other_families(connection):
+    bootloader = Stm32Bootloader(connection, device=DEVICES.get((0x468, 0xD4)))
+    bootloader.read_memory = MagicMock()
+    bootloader.update_flash_range()
+    bootloader.read_memory.assert_not_called()

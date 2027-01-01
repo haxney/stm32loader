@@ -21,6 +21,7 @@
 
 from __future__ import annotations
 
+import copy
 import enum
 import logging
 import math
@@ -704,6 +705,7 @@ class Stm32Bootloader:  # pylint: disable=too-many-instance-attributes
                 )
             self.update_transfer_info()
             self.update_flash_bank_mode()
+            self.update_flash_range()
 
     def update_flash_bank_mode(self):
         """Update flash page size from the G4 bank mode, if applicable."""
@@ -729,6 +731,29 @@ class Stm32Bootloader:  # pylint: disable=too-many-instance-attributes
             "dual" if dual_bank else "single",
             self.flash_page_size,
         )
+
+    def update_flash_range(self):
+        """Limit an H5's flash range to the size that the device reports."""
+        if self.device_family != "H5" or self.device.flash.start is None:
+            return
+
+        try:
+            flash_size = self.get_flash_size()
+        except CommandError:
+            flash_size = None
+
+        # ST's own headers also take a blank value as unknown.
+        if flash_size in (None, 0, 0xFFFF):
+            logger.warning(
+                "Could not read the flash size; assuming %d kiB.",
+                self.device.flash.size // 1024,
+            )
+            return
+
+        # The device table is shared, so change a copy.
+        self.device = copy.copy(self.device)
+        self.device.flash = copy.copy(self.device.flash)
+        self.device.flash.end = self.device.flash.start + flash_size * 1024
 
     def get_bootloader_id(self):
         """Get the bootloader ID by reading the 'bootloader ID' register."""
