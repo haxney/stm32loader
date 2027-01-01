@@ -95,6 +95,12 @@ def test_write_memory_with_single_byte_sends_four_data_bytes_padded_with_0xff(bo
     assert write.data_was_written(b"1\xff\xff\xff")
 
 
+def test_write_memory_on_h5_pads_data_to_sixteen_bytes_with_0xff(connection, write):
+    bootloader = Stm32Bootloader(connection, device=DEVICES[(0x478, None)])
+    bootloader.write_memory(0, b"1234")
+    assert write.data_was_written(b"\x0f1234" + b"\xff" * 12)
+
+
 def test_write_memory_sends_correct_number_of_bytes(bootloader, write):
     bootloader.write_memory(0, bytearray([0] * 4))
     # command byte, control byte, 4 address bytes, address checksum,

@@ -396,6 +396,14 @@ class Stm32Bootloader:  # pylint: disable=too-many-instance-attributes
         "GD32VW55X": 4096,
     }
 
+    # Flash is written in units of this many bytes; writes are padded to it.
+    FLASH_WRITE_SIZE = {
+        # ST AN3155: number of bytes to write must be a multiple of 4.
+        "default": 4,
+        # ST RM0481 section 7.3.5: 128-bit write buffer
+        "H5": 16,
+    }
+
     device: DeviceInfo | None
 
     # ST RM0440 FLASH_OPTR: DBANK bit, only on G47x/G48x (category 3)
@@ -812,9 +820,12 @@ class Stm32Bootloader:  # pylint: disable=too-many-instance-attributes
         self.command(self.Command.WRITE_MEMORY, "Write memory")
         self.write_and_ack("0x31 address failed", self._encode_address(address))
 
-        # pad data length to multiple of 4 bytes
-        if nr_of_bytes % 4 != 0:
-            padding_bytes = 4 - (nr_of_bytes % 4)
+        # pad data length to a multiple of the flash write size
+        write_size = self.FLASH_WRITE_SIZE.get(
+            self.device_family, self.FLASH_WRITE_SIZE["default"]
+        )
+        if nr_of_bytes % write_size != 0:
+            padding_bytes = write_size - (nr_of_bytes % write_size)
             nr_of_bytes += padding_bytes
             # append value 0xFF: flash memory value after erase
             data = bytearray(data)
